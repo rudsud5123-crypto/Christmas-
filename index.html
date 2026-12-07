@@ -935,7 +935,8 @@ body.invite-open{overflow:hidden}
       <div class="btnrow">
         <button type="button" class="toolbtn" data-draw="g1">1 가면</button>
         <button type="button" class="toolbtn" data-draw="g2">2 왈츠</button>
-        <button type="button" class="toolbtn" data-draw="g4">4 빙고</button>
+        <button type="button" class="toolbtn" data-draw="g4">4 빙고 1차</button>
+        <button type="button" class="toolbtn" data-draw="g4b">4-2 빙고 2차</button>
       </div>
       <button type="button" class="toolbtn wide" data-draw="g3">🎲 할리갈리 조 나누기 (1조 / 2조)</button>
       <div id="splitArea"></div>
@@ -1022,9 +1023,9 @@ body.invite-open{overflow:hidden}
     <div class="lockbar" id="lockBar"></div>
 
     <div id="scoreInputs">
-      <details class="sect" id="sectTeam" open>
-        <summary>🏁 팀전 (1·4번) <span class="cnt" data-cnt="team">0/2</span><span class="arw">▲</span></summary>
-        <div class="sectbody" id="teamInputs"></div>
+      <details class="sect" id="sectTeam">
+        <summary>🎭 가면 그릇치기 <span class="cnt" data-cnt="g1">0/1</span><span class="arw">▲</span></summary>
+        <div class="sectbody" id="g1Inputs"></div>
       </details>
 
       <details class="sect" id="sectWalts">
@@ -1035,6 +1036,16 @@ body.invite-open{overflow:hidden}
       <details class="sect" id="sectHalli">
         <summary>🔔 할리갈리 랜덤 <span class="cnt" data-cnt="halli">0/10</span><span class="arw">▲</span></summary>
         <div class="sectbody" id="halliInputs"></div>
+      </details>
+
+      <details class="sect" id="sectBingo" open>
+        <summary>🎯 컵 세우기 빙고 (1차) <span class="cnt" data-cnt="g4">0/1</span><span class="arw">▲</span></summary>
+        <div class="sectbody" id="g4Inputs"></div>
+      </details>
+
+      <details class="sect" id="sectBingo2" open>
+        <summary>🎯 컵 세우기 빙고 (2차) <span class="cnt" data-cnt="g4b">0/1</span><span class="arw">▲</span></summary>
+        <div class="sectbody" id="g4bInputs"></div>
       </details>
 
       <details class="sect" id="sectPhoto">
@@ -1200,11 +1211,12 @@ var P = {};
 PEOPLE.forEach(function(p){ P[p.id] = p; });
 
 /* 게임별 랜덤 조 (당일 뽑기) — g1·g2·g4 팀전, g3는 할리갈리 1·2조 */
-var TEAM_KEYS = ["g1","g2","g3","g4"];
+var TEAM_KEYS = ["g1","g2","g3","g4","g4b"];
 var TEAM_LABEL = { a:{label:"A조", cls:"solid-red"}, b:{label:"B조", cls:"solid-green"} };
 var TEAM_GAMES = [
   {key:"g1", title:"팀전 1 · 가면 그릇치기", short:"가면"},
-  {key:"g4", title:"팀전 2 · 컵 세우기 빙고", short:"빙고"}
+  {key:"g4", title:"팀전 2 · 컵 세우기 빙고 (1차)", short:"빙고1"},
+  {key:"g4b", title:"팀전 3 · 컵 세우기 빙고 (2차)", short:"빙고2"}
 ];
 /* 개인전 2조 서바이벌 (1조·2조, 조별 1~5등) */
 var INDIV_GAMES = [
@@ -1305,7 +1317,7 @@ function freshTeams(){
 function freshShared(){
   return {
     teams:freshTeams(),
-    wins:{g1:null, g4:null},
+    wins:{g1:null, g4:null, g4b:null},
     halli:{},
     walts:{},
     photo:{},
@@ -1343,9 +1355,9 @@ function normTeams(v){
   return t;
 }
 function normWins(v){
-  var out = {g1:null, g4:null};
+  var out = {g1:null, g4:null, g4b:null};
   if(v && typeof v === "object"){
-    ["g1","g4"].forEach(function(k){ out[k] = (v[k]==="a"||v[k]==="b") ? v[k] : null; });
+    ["g1","g4","g4b"].forEach(function(k){ out[k] = (v[k]==="a"||v[k]==="b") ? v[k] : null; });
   }
   return out;
 }
@@ -1482,7 +1494,7 @@ function flatten(){
     if(hasAssign(t)) m["teams/"+k] = {a:t.a.slice(), b:t.b.slice(), at:t.at||0, by:t.by||""};
   });
   var wins = {};
-  ["g1","g4"].forEach(function(k){ if(S.wins[k]==="a" || S.wins[k]==="b") wins[k] = S.wins[k]; });
+  ["g1","g4","g4b"].forEach(function(k){ if(S.wins[k]==="a" || S.wins[k]==="b") wins[k] = S.wins[k]; });
   if(Object.keys(wins).length) m["state/wins"] = wins;
   Object.keys(S.halli).forEach(function(id){
     var r = Number(S.halli[id]);
@@ -2678,9 +2690,10 @@ function teamWinBlock(g){
   return '<div class="teamgame">'+html+'</div>';
 }
 function renderTeamInputs(){
-  var box = $("#teamInputs");
-  if(!box) return;
-  box.innerHTML = TEAM_GAMES.map(teamWinBlock).join("");
+  var g1 = $("#g1Inputs"), g4 = $("#g4Inputs"), g4b = $("#g4bInputs");
+  if(g1) g1.innerHTML = teamWinBlock(TEAM_GAMES[0]);
+  if(g4) g4.innerHTML = teamWinBlock(TEAM_GAMES[1]);
+  if(g4b) g4b.innerHTML = teamWinBlock(TEAM_GAMES[2]);
   updateCounts();
 }
 
@@ -2845,8 +2858,10 @@ function renderTeamSummary(){
 
 /* ══════════════════ 개수 표시 ══════════════════ */
 function updateCounts(){
-  var t = TEAM_GAMES.filter(function(g){ return S.wins[g.key]==="a" || S.wins[g.key]==="b"; }).length;
-  setCnt("team", t+"/"+TEAM_GAMES.length, t===0);
+  TEAM_GAMES.forEach(function(g){
+    var ok = (S.wins[g.key]==="a" || S.wins[g.key]==="b");
+    setCnt(g.key, ok?"1/1":"0/1", !ok);
+  });
   var w = Object.keys(S.walts||{}).length;
   setCnt("walts", w+"/10", w===0);
   var h = Object.keys(S.halli||{}).length;
