@@ -377,9 +377,10 @@ select{width:100%;border:2px solid var(--ink);border-radius:10px;padding:6px 7px
   background-repeat:no-repeat;background-position:right 9px center;padding-right:26px}
 select:focus{outline:2px solid var(--red);outline-offset:1px}
 
-.prow{display:grid;grid-template-columns:52px 1fr 56px;gap:6px;align-items:center;margin-bottom:5px}
+.prow{display:grid;grid-template-columns:52px 1fr;gap:6px;align-items:center;margin-bottom:5px}
 .prow .pname{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 input.num{width:100%;border:2px solid var(--ink);border-radius:10px;padding:5px 2px;text-align:center;font-size:14.5px;font-weight:700;background:#fff;-moz-appearance:textfield}
+.stepper input.num{width:54px;height:32px;padding:2px 4px}
 input.num::-webkit-outer-spin-button,input.num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 input.num.manual{border-color:var(--red);color:var(--red)}
 input.num:focus{outline:2px solid var(--red);outline-offset:1px}
@@ -673,7 +674,7 @@ body.invite-open{overflow:hidden}
   body{font-size:16.5px}
   .hero h1{font-size:28px}
   .rline{grid-template-columns:34px 1fr 38px}
-  .prow{grid-template-columns:48px 1fr 52px}
+  .prow{grid-template-columns:48px 1fr}
   .tval{font-size:34px;min-width:92px}
   .tab{font-size:11.5px}
   .tab .te{font-size:17px}
@@ -882,7 +883,7 @@ body.invite-open{overflow:hidden}
 
     <details class="game" id="g5">
       <summary class="gtop"><span class="num">5</span><h3>사진피하기</h3><span class="badge green">개인전</span><a class="vico" data-vlink href="https://www.instagram.com/reel/Ddn1oHSpQH7/?evlk=MXZyaHJoZWZxcWM5Zw==" target="_blank" rel="noopener noreferrer" aria-label="사진피하기 예시 영상">🎬</a><span class="tm">25분</span><span class="chev">▾</span></summary>
-      <p class="rule"><b>10명 전체가 술래!</b> 술래는 안대를 쓰고 폰 플래시를 켠 뒤 <b>10초</b>를 세고 <b>"하나~다섯!"</b> 외치며 <b>5장</b>을 찍어요. 5장 중 1장이라도 찍히면 <b>-1점</b>, 다 피하면 <b>+1점</b>.<br>합산이 높은 순서대로 <b>10~1점</b>, 가장 많이 찍힌 <b>베스트 술래 +3점</b> (공동이면 +2점).</p>
+      <p class="rule"><b>10명 전체가 술래!</b> 술래는 안대를 쓰고 폰 플래시를 켠 뒤 <b>10초</b>를 세고 <b>"하나~다섯!"</b> 외치며 <b>5장</b>을 찍어요.<br><b>찍은 사람 수 그대로</b> 점수가 들어가요 (동점자 동일 점수). 가장 많이 찍힌 <b>베스트 술래 +3점</b> (공동이면 +2점).</p>
       <div class="gmeta">
         <div class="row"><span class="lbl">금지</span><span style="font-size:14px">❌ 구역 이탈 (화장실·바깥 도망) &nbsp; ❌ 얼굴 가리기 (손·머리카락·물건)</span></div>
         <div class="row"><span class="lbl">준비</span><span style="font-size:14px">안대 1개 · 폰 카메라</span></div>
@@ -1318,7 +1319,7 @@ function freshShared(){
     prizes:{p1:"", p2:"", p3:"", open:false},
     profiles:{},
     guestbook:{},
-    meta:{shopSeed:0, drop:{}, waltsFixed:0}
+    meta:{shopSeed:0, drop:{}, waltsFixed:0, photoSeeded2:0}
   };
 }
 function hasAssign(o){ return !!(o && o.a && o.b && o.a.length && o.b.length); }
@@ -1503,7 +1504,7 @@ function flatten(){
   m["prizes"] = S.prizes;
   Object.keys(S.shop).forEach(function(id){ m["shop/"+id] = S.shop[id]; });
   if(S.tools) m["tools"] = S.tools;
-  m["meta"] = { shopSeed:Number((S.meta||{}).shopSeed)||0, drop:((S.meta||{}).drop||{}), waltsFixed:Number((S.meta||{}).waltsFixed)||0 };
+  m["meta"] = { shopSeed:Number((S.meta||{}).shopSeed)||0, drop:((S.meta||{}).drop||{}), waltsFixed:Number((S.meta||{}).waltsFixed)||0, photoSeeded2:Number((S.meta||{}).photoSeeded2)||0 };
   Object.keys(S.profiles).forEach(function(id){
     var pr = S.profiles[id] || {};
     if(pr.nick || pr.photo || pr.motto) m["prof/"+id] = { nick:pr.nick||"", photo:pr.photo||"", motto:cap5(pr.motto), at:pr.at||0 };
@@ -1640,7 +1641,7 @@ function applyRemote(rootVal){
       else if(path==="lock" && v) next.lock = {score:!!v.score, notice:!!v.notice, gb:(v.gb===undefined?true:!!v.gb)};
       else if(path==="prizes" && v) next.prizes = {p1:v.p1||"", p2:v.p2||"", p3:v.p3||"", open:!!v.open};
       else if(path==="tools" && v) next.tools = v;
-      else if(path==="meta" && v) next.meta = {shopSeed:Number(v.shopSeed)||0, drop:(v.drop&&typeof v.drop==="object")?v.drop:{}, waltsFixed:Number(v.waltsFixed)||0};
+      else if(path==="meta" && v) next.meta = {shopSeed:Number(v.shopSeed)||0, drop:(v.drop&&typeof v.drop==="object")?v.drop:{}, waltsFixed:Number(v.waltsFixed)||0, photoSeeded2:Number(v.photoSeeded2)||0};
       else if(seg[0]==="shop" && seg[1] && v) next.shop[seg[1]] = v;
       else if(seg[0]==="prof" && seg[1] && v) next.profiles[seg[1]] = {nick:v.nick||"", photo:v.photo||"", motto:cap5(v.motto), at:v.at||0};
       else if(seg[0]==="gb" && seg[1] && v) next.guestbook[seg[1]] = { t:String(v.t||"").slice(0,80), at:Number(v.at)||0, by:v.by||"", l:Array.isArray(v.l)?v.l.slice(0,12):[], p:(v.p||"") };
@@ -1665,6 +1666,15 @@ function applyRemote(rootVal){
       S.meta.waltsFixed = 1;
       migratedWalts = true;
     }
+    var seededPhoto = false;
+    if(!Number((S.meta||{}).photoSeeded2)){
+      var initPhoto = {yunmin:9, jisu:8, bongsu:7, hangil:6, gayoung:5, taeseong:5, yejin:5, jeongseok:5, gyeong:4, sujeong:2};
+      if(!S.photo) S.photo = {};
+      Object.keys(initPhoto).forEach(function(id){ S.photo[id] = {rank:null, score:initPhoto[id]}; });
+      if(!S.meta) S.meta = {shopSeed:0, drop:{}, waltsFixed:0};
+      S.meta.photoSeeded2 = 1;
+      seededPhoto = true;
+    }
     save();
     try{ lastPub = JSON.parse(JSON.stringify(flatten())); }catch(e){ lastPub = {}; }
     if(seeded){
@@ -1672,7 +1682,7 @@ function applyRemote(rootVal){
       Object.keys(S.shop).forEach(function(id){ delete lastPub["shop/"+id]; });
       delete lastPub["meta"];
     }
-    if(migratedWalts){ lastPub = {}; queuePush(); }
+    if(migratedWalts || seededPhoto){ lastPub = {}; queuePush(); }
     if(!hadMeta){ lastPub = {}; queuePush(); }   /* meta 마커가 없던 방이면 전체를 한 번 다시 올려 마커를 심어요 */
     Object.keys(repub).forEach(function(k){ delete lastPub[k]; });   /* 서버에 다시 밀어넣기 */
     if(pendingPush){ pendingPush = false; queuePush(); }
@@ -2743,18 +2753,14 @@ function renderPhotoInputs(){
     updateCounts();
     return;
   }
-  var html = '<div class="hint" style="margin:0 0 8px">찍힌 순위를 고르면 10~1점이 자동으로 들어가요. 점수 칸에 직접 써도 돼요 (예: -1점, 0점).</div>';
+  var html = '<div class="hint" style="margin:0 0 8px">찍은 사람 수(점수)를 그대로 넣어요. 동점자도 그대로 들어가요.</div>';
   html += PEOPLE.map(function(p){
     var d = S.photo[p.id] || {};
-    var rank = d.rank ? Number(d.rank) : "";
-    var opts = '<option value="">—</option>';
-    for(var r=1;r<=10;r++){
-      opts += '<option value="'+r+'"'+(String(rank)===String(r)?" selected":"")+'>'+r+'등</option>';
-    }
     var manual = (d.score !== null && d.score !== undefined && d.score !== "");
     return '<div class="prow"><span class="pname">'+esc(p.short)+'</span>'+
-      '<select data-ph-rank="'+p.id+'">'+opts+'</select>'+
-      '<input class="num'+(manual?" manual":"")+'" type="number" inputmode="numeric" step="1" data-ph-score="'+p.id+'" value="'+photoBase(p.id)+'" aria-label="'+esc(p.name)+' 사진 점수"></div>';
+      '<div class="stepper"><button type="button" data-ph-minus="'+p.id+'">−</button>'+
+      '<input class="num'+(manual?" manual":"")+'" type="number" inputmode="numeric" step="1" data-ph-score="'+p.id+'" value="'+photoBase(p.id)+'" aria-label="'+esc(p.name)+' 사진 점수">'+
+      '<button type="button" data-ph-plus="'+p.id+'">+</button></div></div>';
   }).join("");
   box.innerHTML = html;
   updateCounts();
@@ -3571,6 +3577,10 @@ document.addEventListener("click", function(e){
     if(i >= 0) S.best.ids.splice(i,1); else S.best.ids.push(id);
     save(); renderBestInputs(); renderBoard(); queuePush(); return;
   }
+  var pp = t.closest("[data-ph-plus]");
+  if(pp){ var pid = pp.getAttribute("data-ph-plus"); S.photo[pid] = {rank:null, score:photoBase(pid)+1}; save(); renderPhotoInputs(); renderBoard(); queuePush(); return; }
+  var pm = t.closest("[data-ph-minus]");
+  if(pm){ var mid = pm.getAttribute("data-ph-minus"); S.photo[mid] = {rank:null, score:photoBase(mid)-1}; save(); renderPhotoInputs(); renderBoard(); queuePush(); return; }
   var bp = t.closest("[data-bplus]");
   if(bp){ var pid = bp.getAttribute("data-bplus"); S.bonus[pid] = (Number(S.bonus[pid])||0)+1; save(); renderBonusInputs(); renderBoard(); queuePush(); return; }
   var bm = t.closest("[data-bminus]");
