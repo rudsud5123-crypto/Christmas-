@@ -1214,9 +1214,9 @@ PEOPLE.forEach(function(p){ P[p.id] = p; });
 var TEAM_KEYS = ["g1","g2","g3","g4","g4b"];
 var TEAM_LABEL = { a:{label:"A조", cls:"solid-red"}, b:{label:"B조", cls:"solid-green"} };
 var TEAM_GAMES = [
-  {key:"g1", title:"팀전 1 · 가면 그릇치기", short:"가면"},
-  {key:"g4", title:"팀전 2 · 컵 세우기 빙고 (1차)", short:"빙고1"},
-  {key:"g4b", title:"팀전 3 · 컵 세우기 빙고 (2차)", short:"빙고2"}
+  {key:"g1", title:"팀전 1 · 가면 그릇치기", short:"가면", winPts:3, losePts:1},
+  {key:"g4", title:"팀전 2 · 컵 세우기 빙고 (1차)", short:"빙고1", winPts:3, losePts:1},
+  {key:"g4b", title:"팀전 3 · 컵 세우기 빙고 (2차)", short:"빙고2", winPts:10, losePts:0}
 ];
 /* 개인전 2조 서바이벌 (1조·2조, 조별 1~5등) */
 var INDIV_GAMES = [
@@ -2550,7 +2550,7 @@ function compute(){
     PEOPLE.forEach(function(p){
       var side = sideOf(p.id, g.key);
       if(!side) return;
-      sc[p.id] += (side === w) ? 3 : 1;
+      sc[p.id] += (side === w) ? (g.winPts||3) : (g.losePts!==undefined?g.losePts:1);
     });
   });
   [S.halli, S.walts].forEach(function(map){
@@ -2571,7 +2571,8 @@ function breakdown(id){
     if(w !== "a" && w !== "b") return;
     var side = sideOf(id, g.key);
     if(!side) return;
-    parts.push(g.short + " " + (side === w ? "+3" : "+1"));
+    var wp = g.winPts||3, lp = (g.losePts!==undefined?g.losePts:1);
+    parts.push(g.short + " +" + (side === w ? wp : lp));
   });
   var hr = Number(S.halli[id]) || 0;
   if(hr && HALLI_PTS[hr-1]) parts.push("할리갈리 +"+HALLI_PTS[hr-1]);
@@ -2676,17 +2677,18 @@ function teamWinBlock(g){
       '<div class="teamempty">이 게임 조가 아직 없어요.<br>게임 안내 카드의 <b>🎲 조 나누기</b>로 먼저 뽑아주세요.</div>'+
       '<button type="button" class="drawbtn" data-draw="'+g.key+'">🎲 조 나누기 (부부 분리)</button></div>';
   }
+  var wp = g.winPts||3, lp = (g.losePts!==undefined?g.losePts:1);
   html += '<div class="vs-row">';
   ["a","b"].forEach(function(k){
     var win = (w === k);
     html += '<button type="button" class="vs-btn'+(win?" win":"")+'" data-win="'+g.key+'" data-winval="'+k+'">'+
       '<span class="vs-name">🏆 '+TEAM_LABEL[k].label+' 승리</span>'+
       '<span class="vs-mem">'+esc(namesOf(t[k]))+'</span>'+
-      '<span class="vs-pts">'+(win ? "👑 승리 +3" : (w ? "+1" : "승리팀!"))+'</span></button>';
+      '<span class="vs-pts">'+(win ? "👑 승리 +"+wp : (w ? "+"+lp : "승리팀!"))+'</span></button>';
   });
   html += '</div>';
   html += w ? '<button type="button" class="undo" data-winclear="'+g.key+'">선택 취소</button>'
-            : '<span class="hint" style="margin-top:6px">이긴 조를 누르면 5명 점수가 한 번에 들어가요 (이긴 조 +3 / 진 조 +1)</span>';
+            : '<span class="hint" style="margin-top:6px">이긴 조를 누르면 5명 점수가 한 번에 들어가요 (이긴 조 +'+wp+' / 진 조 +'+lp+')</span>';
   return '<div class="teamgame">'+html+'</div>';
 }
 function renderTeamInputs(){
